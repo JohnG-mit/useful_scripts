@@ -6,6 +6,27 @@ Some useful scripts for linux operation and maintenance.
 pip install -r requirements.txt
 ```
 
+## NoMachine 9.8.2 服务端
+
+在目标 Linux 主机上从仓库根目录运行。需要 root 或 sudo 权限，以及 curl 或 wget。按 [NoMachine 9 安装指南](https://kb.nomachine.com/DT04U00269)，无显示器的主机也需要预装桌面环境。
+
+```bash
+bash src/nomachine/install.sh --dry-run  # 只查看安装包和 SHA-256
+bash src/nomachine/install.sh            # 下载、校验、安装并启动服务
+sudo /etc/NX/nxserver --status           # 查看服务状态
+```
+
+脚本按发行版和系统包管理器报告的架构选择 [DashBear 第三方归档](https://github.com/DashBear/nomachine-9.8.2-archive/releases/tag/NoMachine_9.8.2) 中的包，使用 [SHA256SUMS](src/nomachine/SHA256SUMS) 校验下载内容。校验值来自该 Release，无法独立验证厂商来源。
+
+| 系统 | 支持的包架构 |
+| --- | --- |
+| Debian、Ubuntu 及衍生版 | `amd64`、`i386`、`arm64`、`armhf` |
+| Fedora、RHEL、CentOS、openSUSE 等 RPM 系统 | `x86_64`、`i686`、`aarch64`、`armv7hl` |
+
+脚本会启用开机自启，允许新连接并检查 `nxserver` 和 `nxd`。重复运行会跳过同版本安装，重新检查并启用服务。检测到其他版本时会停止，保留现有安装。
+
+用 NoMachine 客户端通过 NX 协议连接服务器 IP，默认端口为 `4000`，使用服务器的系统账号登录。NoMachine 默认启用 `EnableFirewallConfiguration`，可能自动放行所需端口。建议只允许可信内网或 VPN 访问。脚本不额外添加防火墙规则，也不配置路由器端口映射。
+
 ## sing-box 普通用户安装 (无 sudo)
 
 该脚本允许普通用户在无 sudo 权限的情况下配置 sing-box 代理。
